@@ -448,7 +448,7 @@ export default function AdminComponent() {
   // Users: refetch whenever any relevant param changes (fetchUsers identity).
   useEffect(() => {
     fetchUsers();
-  }, [fetchUsers]);
+  }, [userPage, debouncedSearch, userLimit]);
 
   // Debounce the search input → updates debouncedSearch + resets to page 1
   useEffect(() => {

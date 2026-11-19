@@ -99,10 +99,18 @@ export class UserService {
   }
 
   async findAll(page: number, limit: number, search?: string) {
+    if (search) {
+      const [users, total] = await this.userRepo.findAndCount({
+        skip: (page - 1) * limit,
+        take: limit,
+        where: [{ role: Not('owner'), username: ILike(`%${search}%`) }, { role: Not('owner'), email: ILike(`%${search}%`) }, { role: Not('owner'), lastName: ILike(`%${search}%`) }, { role: Not('owner'), firstName: ILike(`%${search}%`) }],
+      });
+      return { users, total, pages: Math.ceil(total / limit) };
+    }
     const [users, total] = await this.userRepo.findAndCount({
       skip: (page - 1) * limit,
       take: limit,
-      where: { role: Not('owner') },
+      where: { role: Not('owner'), },
     });
     console.log(users);
 
