@@ -20,6 +20,7 @@ import { User } from 'src/user/entities/user.entity';
 
 import { GenerateExamDto } from './dto/generate-exam.dto';
 import { SubmitAnswerDto } from './dto/submit-answer.dto';
+import { getAccessibleYearIds } from 'src/year/year.utils';
 
 type UserIdInput = string | { id: string } | null | undefined;
 
@@ -38,9 +39,9 @@ export class ExamService {
   async getAvailableSemesters(userIdInput: UserIdInput): Promise<Semester[]> {
     const userId = this.normalizeUserId(userIdInput);
     const semesterRepo = this.dataSource.getRepository(Semester);
-    const yearId = await this.resolveYearScope(userId);
+    const yearIds = await this.resolveYearScope(userId);
 
-    if (yearId === null) {
+    if (yearIds === null) {
       return semesterRepo.find({
         relations: { year: true },
         order: { year: { id: 'ASC' }, number: 'ASC' },
@@ -48,18 +49,18 @@ export class ExamService {
     }
 
     return semesterRepo.find({
-      where: { year: { id: yearId } },
+      where: { year: { id: In(yearIds) } },
       relations: { year: true },
-      order: { number: 'ASC' },
+      order: { year: { id: 'ASC' }, number: 'ASC' },
     });
   }
 
   async getAvailableSubjects(userIdInput: UserIdInput): Promise<Subject[]> {
     const userId = this.normalizeUserId(userIdInput);
     const subjectRepo = this.dataSource.getRepository(Subject);
-    const yearId = await this.resolveYearScope(userId);
+    const yearIds = await this.resolveYearScope(userId);
 
-    if (yearId === null) {
+    if (yearIds === null) {
       return subjectRepo.find({
         relations: { year: true },
         order: { name: 'ASC' },
@@ -67,7 +68,7 @@ export class ExamService {
     }
 
     return subjectRepo.find({
-      where: { year: { id: yearId } },
+      where: { year: { id: In(yearIds) } },
       relations: { year: true },
       order: { name: 'ASC' },
     });
@@ -89,6 +90,7 @@ export class ExamService {
 
     const user = await userRepo.findOne({
       where: { id: userId },
+      relations: { redeemCode: { year: true }, demoYear: true },
     });
     if (!user) throw new NotFoundException(`User ${userId} not found`);
 
@@ -104,12 +106,12 @@ export class ExamService {
     });
     if (!semester) throw new NotFoundException(`Semester ${semesterId} not found`);
 
-    const yearId = await this.resolveYearScope(userId);
-    if (yearId !== null) {
-      if (subject.year?.id !== yearId) {
+    const yearIds = await this.resolveYearScope(userId);
+    if (yearIds !== null) {
+      if (!subject.year?.id || !yearIds.includes(subject.year.id)) {
         throw new ForbiddenException('This subject does not belong to your year');
       }
-      if (semester.year?.id !== yearId) {
+      if (!semester.year?.id || !yearIds.includes(semester.year.id)) {
         throw new ForbiddenException('This semester does not belong to your year');
       }
     }
@@ -599,7 +601,7 @@ export class ExamService {
     return Math.max(0, Math.round((to.getTime() - from.getTime()) / 1000));
   }
 
-  private async resolveYearScope(userId: string): Promise<number | null> {
+  private async resolveYearScope(userId: string): Promise<number[] | null> {
     const userRepo = this.dataSource.getRepository(User);
     const user = await userRepo.findOne({
       where: { id: userId },
@@ -619,9 +621,18 @@ export class ExamService {
       return null; // No year restriction for residanat users
     }
 
-    const yearId =
-      (user as any)?.redeemCode?.year?.id ?? (user as any)?.redeemCode?.yearId;
-    return typeof yearId === 'number' ? yearId : null;
+    if (userYear) {
+      const yearIds = await getAccessibleYearIds(this.dataSource, userYear);
+      return yearIds.length > 0 ? yearIds : null;
+    }
+
+    const fallbackYearId = (user as any)?.redeemCode?.yearId;
+    if (typeof fallbackYearId === 'number') {
+      const yearIds = await getAccessibleYearIds(this.dataSource, fallbackYearId);
+      return yearIds.length > 0 ? yearIds : null;
+    }
+
+    return null;
   }
 
   private extractRoleName(user: any): string | null {

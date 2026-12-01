@@ -3,9 +3,10 @@ import { CreateSemesterDto } from './dto/create-semester.dto';
 import { UpdateSemesterDto } from './dto/update-semester.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Semester } from './entities/semester.entity';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, In, Repository } from 'typeorm';
 import { I18nContext, I18nService } from 'nestjs-i18n';
 import { Year } from 'src/year/entities/year.entity';
+import { getAccessibleYearIds } from 'src/year/year.utils';
 import { User } from 'src/user/entities/user.entity';
 
 @Injectable()
@@ -96,9 +97,13 @@ export class SemesterService {
       );
     }
     if (user.demoYear) {
+      const accessibleYearIds = await getAccessibleYearIds(
+        this.dataSource,
+        user.demoYear,
+      );
       const semesters = await this.semesterRepository.find({
         relations: { year: true },
-        where: { year: { id: user.demoYear.id } },
+        where: { year: { id: In(accessibleYearIds) } },
       });
       return semesters;
     }
@@ -112,9 +117,13 @@ export class SemesterService {
         });
         return semesters;
       }
+      const accessibleYearIds = await getAccessibleYearIds(
+        this.dataSource,
+        user.redeemCode.year,
+      );
       const semesters = await this.semesterRepository.find({
         relations: { year: true },
-        where: { year: { id: user.redeemCode.year.id } },
+        where: { year: { id: In(accessibleYearIds) } },
       });
 
       return semesters;

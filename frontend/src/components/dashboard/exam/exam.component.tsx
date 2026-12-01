@@ -517,6 +517,17 @@ function CreateExamModal({
         })();
     }, []);
 
+    const selectedSemester = useMemo(
+        () => semesters.find((s) => s.id === semesterId) ?? null,
+        [semesters, semesterId],
+    );
+
+    const availableSubjects = useMemo(() => {
+        if (!selectedSemester?.year?.id) return subjects;
+        const matching = subjects.filter((s) => s.year?.id === selectedSemester.year!.id);
+        return matching.length > 0 ? matching : subjects;
+    }, [subjects, selectedSemester]);
+
     const canSubmit =
         semesterId !== "" && subjectId !== "" && questionCount > 0 && !submitting;
 
@@ -578,9 +589,17 @@ function CreateExamModal({
                         <select
                             className={styles.select}
                             value={semesterId}
-                            onChange={(e) =>
-                                setSemesterId(e.target.value ? Number(e.target.value) : "")
-                            }
+                            onChange={(e) => {
+                                const nextSemId = e.target.value ? Number(e.target.value) : "";
+                                setSemesterId(nextSemId);
+                                if (nextSemId !== "") {
+                                    const sem = semesters.find((s) => s.id === nextSemId);
+                                    const currentSub = subjects.find((s) => s.id === subjectId);
+                                    if (sem?.year?.id && currentSub?.year?.id && sem.year.id !== currentSub.year.id) {
+                                        setSubjectId("");
+                                    }
+                                }
+                            }}
                             disabled={loadingCatalog}
                         >
                             <option value="">{t("modal.selectSemester")}</option>
@@ -604,9 +623,10 @@ function CreateExamModal({
                             disabled={loadingCatalog}
                         >
                             <option value="">{t("modal.selectSubject")}</option>
-                            {subjects.map((s) => (
+                            {availableSubjects.map((s) => (
                                 <option key={s.id} value={s.id}>
                                     {s.name}
+                                    {s.year?.name ? ` — ${s.year.name}` : ""}
                                 </option>
                             ))}
                         </select>

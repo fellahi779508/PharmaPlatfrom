@@ -810,7 +810,21 @@ function CreateSessionModal({
                         className={styles.subjectAccordionHeader}
                         onClick={() => toggleSubjectAccordion(subject.id)}
                       >
-                        <span style={{ fontWeight: 600 }}>{subject.name}</span>
+                        <span style={{ fontWeight: 600 }}>
+                          {subject.name}
+                          {subject.year?.name && (
+                            <span
+                              style={{
+                                marginLeft: "0.5rem",
+                                fontSize: "0.75rem",
+                                fontWeight: 500,
+                                color: "var(--muted-foreground)",
+                              }}
+                            >
+                              ({subject.year.name})
+                            </span>
+                          )}
+                        </span>
                         <div className={styles.subjectBadgeGroup}>
                           {selectedCountInSubject > 0 && (
                             <span className={styles.coursesCountBadge}>

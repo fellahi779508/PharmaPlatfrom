@@ -497,7 +497,12 @@ function ActivatedView({
                                     {t("activated.year")}
                                 </span>
                                 <span className={styles.periodValue}>
-                                    {user.isDemo ? user.demoYear?.name : user.redeemCode?.year?.name}
+                                    {(() => {
+                                        const y = user.isDemo ? user.demoYear : user.redeemCode?.year;
+                                        if (!y) return "";
+                                        const merged = y.mergedYears?.map((m) => m.name) ?? [];
+                                        return merged.length > 0 ? `${y.name} + ${merged.join(" + ")}` : y.name;
+                                    })()}
                                 </span>
                             </div>
                         </div>
@@ -750,7 +755,9 @@ function DemoView({
                                     {t("demo.currentYearLabel")}
                                 </span>
                                 <span className={styles.periodValue}>
-                                    {user.demoYear.name}
+                                    {user.demoYear.mergedYears && user.demoYear.mergedYears.length > 0
+                                        ? `${user.demoYear.name} + ${user.demoYear.mergedYears.map((m) => m.name).join(" + ")}`
+                                        : user.demoYear.name}
                                 </span>
                             </div>
                         </div>

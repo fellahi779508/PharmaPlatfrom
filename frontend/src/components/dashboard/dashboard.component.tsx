@@ -251,7 +251,14 @@ export default function DashboardPage() {
             {(user?.demoYear || user?.redeemCode?.year) && (
               <div className={styles.yearBadge}>
                 <GraduationCap size={14} />
-                <span>{user.isDemo ? user.demoYear?.name : user.redeemCode?.year?.name}</span>
+                <span>
+                  {(() => {
+                    const y = user.isDemo ? user.demoYear : user.redeemCode?.year;
+                    if (!y) return "";
+                    const merged = y.mergedYears?.map((m) => m.name) ?? [];
+                    return merged.length > 0 ? `${y.name} + ${merged.join(" + ")}` : y.name;
+                  })()}
+                </span>
               </div>
             )}
           </motion.header>

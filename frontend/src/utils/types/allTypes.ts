@@ -2,6 +2,13 @@
 /* Entity Types (matching backend entities)                           */
 /* ------------------------------------------------------------------ */
 
+export type MergedYearSummary = {
+  id: number;
+  name: string;
+  isDemo?: boolean;
+  isResidanat?: boolean;
+};
+
 export type Year = {
   id: number;
   name: string;
@@ -9,6 +16,8 @@ export type Year = {
   semesters?: Semester[];
   subjects?: Subject[];
   isResidanat?: boolean;
+  mergeGroupId?: string | null;
+  mergedYears?: MergedYearSummary[];
 };
 
 export type Semester = {
@@ -142,6 +151,7 @@ export type CreateYear = {
   name: string;
   isDemo?: boolean;
   isResidanat?: boolean;
+  mergedYearIds?: number[];
 };
 
 export type CreateSemester = {

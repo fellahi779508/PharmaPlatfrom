@@ -31,6 +31,7 @@ import {
   Upload,
   Pill,
   Search,
+  GitMerge,
 } from "lucide-react";
 
 import {
@@ -1421,6 +1422,8 @@ export default function TeacherPageComponent() {
       case "year":
         initial.name = "";
         initial.isDemo = false;
+        initial.isResidanat = false;
+        initial.mergedYearIds = [];
         break;
       case "semester":
         initial.number = 1;
@@ -1482,6 +1485,10 @@ export default function TeacherPageComponent() {
       case "year":
         initial.name = item.name ?? "";
         initial.isDemo = Boolean(item.isDemo);
+        initial.isResidanat = Boolean(item.isResidanat);
+        initial.mergedYearIds = Array.isArray(item.mergedYears)
+          ? item.mergedYears.map((m: any) => m.id)
+          : [];
         break;
       case "subject":
         initial.name = item.name ?? "";
@@ -1566,6 +1573,9 @@ export default function TeacherPageComponent() {
           name: formState.name.trim(),
           isDemo: Boolean(formState.isDemo),
           isResidanat: Boolean(formState.isResidanat),
+          mergedYearIds: Array.isArray(formState.mergedYearIds)
+            ? formState.mergedYearIds
+            : [],
         } satisfies CreateYear;
       case "semester":
         return {
@@ -2098,6 +2108,18 @@ export default function TeacherPageComponent() {
                           </div>
                           <div className={styles.cardText}>
                             <h3 className={styles.cardTitle}>{y.name}</h3>
+                            {Array.isArray(y.mergedYears) && y.mergedYears.length > 0 && (
+                              <div className={styles.mergedBadgesRow}>
+                                <span className={styles.mergedBadge}>
+                                  <GitMerge size={12} />
+                                  <span>
+                                    {t("years.mergedWith", {
+                                      names: y.mergedYears.map((m) => m.name).join(", "),
+                                    })}
+                                  </span>
+                                </span>
+                              </div>
+                            )}
                           </div>
                         </div>
                         <div className={styles.cardRight}>
@@ -2129,6 +2151,20 @@ export default function TeacherPageComponent() {
                     <span>{t("loading")}</span>
                   </div>
                 ) : (
+                  <>
+                    {Array.isArray(yearDetail?.mergedYears) &&
+                      yearDetail!.mergedYears!.length > 0 && (
+                        <div className={styles.mergedDetailBanner}>
+                          <GitMerge size={15} style={{ color: "var(--primary)" }} />
+                          <span>
+                            {t("years.mergedWith", {
+                              names: yearDetail!.mergedYears!
+                                .map((m) => m.name)
+                                .join(", "),
+                            })}
+                          </span>
+                        </div>
+                      )}
                   <div className={styles.twoColumn}>
                     <div className={styles.column}>
                       <SectionHeader
@@ -2232,6 +2268,7 @@ export default function TeacherPageComponent() {
                       )}
                     </div>
                   </div>
+                  </>
                 )}
               </motion.section>
             )}
@@ -2986,6 +3023,83 @@ export default function TeacherPageComponent() {
                       />
                       <span>{t("fields.isResidanat")}</span>
                     </label>
+                    {years.some((y) => y.id !== editing?.id) && (
+                      <div className={styles.mergeBox}>
+                        <div className={styles.mergeHeader}>
+                          <span className={styles.mergeTitle}>
+                            <GitMerge size={15} />
+                            <span>{t("fields.mergeYears")}</span>
+                          </span>
+                          {Array.isArray(formState.mergedYearIds) &&
+                            formState.mergedYearIds.length > 0 && (
+                              <button
+                                type="button"
+                                className={styles.mergeClearBtn}
+                                onClick={() =>
+                                  setFormState({
+                                    ...formState,
+                                    mergedYearIds: [],
+                                  })
+                                }
+                              >
+                                {t("years.clearMerge")}
+                              </button>
+                            )}
+                        </div>
+                        <p className={styles.mergeHint}>{t("hints.mergeYears")}</p>
+                        <div className={styles.mergeList}>
+                          {years
+                            .filter((y) => y.id !== editing?.id)
+                            .map((y) => {
+                              const selectedIds: number[] = Array.isArray(
+                                formState.mergedYearIds,
+                              )
+                                ? formState.mergedYearIds
+                                : [];
+                              const isChecked = selectedIds.includes(y.id);
+                              const otherMerged = (y.mergedYears ?? [])
+                                .filter((m) => m.id !== editing?.id)
+                                .map((m) => m.name);
+
+                              return (
+                                <label
+                                  key={y.id}
+                                  className={`${styles.mergeOption} ${
+                                    isChecked ? styles.mergeOptionSelected : ""
+                                  }`}
+                                >
+                                  <div className={styles.mergeOptionLeft}>
+                                    <input
+                                      type="checkbox"
+                                      className={styles.checkbox}
+                                      checked={isChecked}
+                                      onChange={(e) => {
+                                        const next = e.target.checked
+                                          ? Array.from(new Set([...selectedIds, y.id]))
+                                          : selectedIds.filter((id) => id !== y.id);
+                                        setFormState({
+                                          ...formState,
+                                          mergedYearIds: next,
+                                        });
+                                      }}
+                                    />
+                                    <span className={styles.mergeOptionName}>
+                                      {y.name}
+                                    </span>
+                                  </div>
+                                  {otherMerged.length > 0 && (
+                                    <span className={styles.mergeOptionMeta}>
+                                      {t("years.alreadyMergedCount", {
+                                        count: otherMerged.length,
+                                      })}
+                                    </span>
+                                  )}
+                                </label>
+                              );
+                            })}
+                        </div>
+                      </div>
+                    )}
                   </>
                 )}
 

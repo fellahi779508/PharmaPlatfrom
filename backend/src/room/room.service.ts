@@ -20,6 +20,7 @@ import { Td } from 'src/td/entities/td.entity';
 import { Tp } from 'src/tp/entities/tp.entity';
 import { Subject } from 'src/subject/entities/subject.entity';
 import { Semester } from 'src/semester/entities/semester.entity';
+import { getAccessibleYearIds } from 'src/year/year.utils';
 
 @Injectable()
 export class RoomService {
@@ -403,8 +404,11 @@ export class RoomService {
     const hostYearId = getYearId(host);
     const userYearId = getYearId(user);
 
-    if (hostYearId !== null && userYearId !== null && hostYearId !== userYearId) {
-      throw new BadRequestException('You must be subscribed to the same year as the host to join this room');
+    if (hostYearId !== null && userYearId !== null) {
+      const accessibleHostYearIds = await getAccessibleYearIds(this.dataSource, hostYearId);
+      if (!accessibleHostYearIds.includes(userYearId)) {
+        throw new BadRequestException('You must be subscribed to the same year as the host to join this room');
+      }
     }
 
     const player = this.roomPlayerRepo.create({

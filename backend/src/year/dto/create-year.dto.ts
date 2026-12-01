@@ -1,12 +1,21 @@
-import { IsBoolean, IsOptional, IsString } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsArray, IsBoolean, IsInt, IsOptional, IsString } from 'class-validator';
 
 export class CreateYearDto {
   @IsString()
   name: string;
+
   @IsBoolean()
   @IsOptional()
-  isDemo: boolean;
+  isDemo?: boolean;
+
   @IsBoolean()
   @IsOptional()
-  isResidanat: boolean;
+  isResidanat?: boolean;
+
+  @IsArray()
+  @IsInt({ each: true })
+  @Type(() => Number)
+  @IsOptional()
+  mergedYearIds?: number[];
 }

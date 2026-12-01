@@ -3,9 +3,10 @@ import { CreateSubjectDto } from './dto/create-subject.dto';
 import { UpdateSubjectDto } from './dto/update-subject.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Subject } from './entities/subject.entity';
-import { Repository, DataSource } from 'typeorm';
+import { In, Repository, DataSource } from 'typeorm';
 import { I18nContext, I18nService } from 'nestjs-i18n';
 import { Year } from 'src/year/entities/year.entity';
+import { getAccessibleYearIds } from 'src/year/year.utils';
 import { User } from 'src/user/entities/user.entity';
 import { Course } from 'src/course/entities/course.entity';
 
@@ -92,22 +93,29 @@ export class SubjectService {
       );
     }
     if (user.demoYear) {
+      const accessibleYearIds = await getAccessibleYearIds(
+        this.dataSource,
+        user.demoYear,
+      );
       const subjects = await this.subjectRepository.find({
         relations: { year: true },
-        where: { year: { id: user.demoYear.id }, isDemo: true },
+        where: { year: { id: In(accessibleYearIds) }, isDemo: true },
       });
       return subjects;
     }
     if (user.redeemCode) {
       if (user.redeemCode.year.isResidanat) {
-         return await this.subjectRepository.find({
-        relations: { year: true },
-       
-      });
+        return await this.subjectRepository.find({
+          relations: { year: true },
+        });
       }
+      const accessibleYearIds = await getAccessibleYearIds(
+        this.dataSource,
+        user.redeemCode.year,
+      );
       const subjects = await this.subjectRepository.find({
         relations: { year: true },
-        where: { year: { id: user.redeemCode.year.id } },
+        where: { year: { id: In(accessibleYearIds) } },
       });
 
       return subjects;

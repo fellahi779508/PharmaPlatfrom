@@ -258,6 +258,7 @@ function CreateRoomModal({
                 {subjects.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}
+                    {s.year?.name ? ` — ${s.year.name}` : ""}
                   </option>
                 ))}
               </select>

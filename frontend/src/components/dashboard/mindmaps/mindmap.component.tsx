@@ -552,7 +552,9 @@ export default function MindmapComponent() {
                                             <div className={styles.cardBody}>
                                                 <h3 className={styles.cardTitle}>{subject.name}</h3>
                                                 <p className={styles.cardHint}>
-                                                    {t("cards.openSubjects")}
+                                                    {subject.year?.name
+                                                        ? `${subject.year.name} · ${t("cards.openSubjects")}`
+                                                        : t("cards.openSubjects")}
                                                 </p>
                                             </div>
                                             <div className={styles.cardArrow}>

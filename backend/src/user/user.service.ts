@@ -23,6 +23,7 @@ import { SessionQuestionAnswer } from 'src/session-question-answer/entities/sess
 import { RedeemCode } from 'src/redeem_code/entities/redeem_code.entity';
 import { Role } from 'src/auth/enums/role.enum';
 import { Year } from 'src/year/entities/year.entity';
+import { getMergedYearSummaries } from 'src/year/year.utils';
 
 @Injectable()
 export class UserService {
@@ -127,6 +128,18 @@ export class UserService {
         this.i18n.translate('errors.user.not_found', {
           lang: this.currentLang,
         }),
+      );
+    }
+    if (user.redeemCode?.year) {
+      user.redeemCode.year.mergedYears = await getMergedYearSummaries(
+        this.dataSource,
+        user.redeemCode.year,
+      );
+    }
+    if (user.demoYear) {
+      user.demoYear.mergedYears = await getMergedYearSummaries(
+        this.dataSource,
+        user.demoYear,
       );
     }
     return user;

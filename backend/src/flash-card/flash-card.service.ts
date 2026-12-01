@@ -8,6 +8,7 @@ import { Medicament } from 'src/medicament/entities/medicament.entity';
 import { Year } from 'src/year/entities/year.entity';
 import { User } from 'src/user/entities/user.entity';
 import { DailyFlashcard } from './entities/flash-card.entity';
+import { getAccessibleYearIds } from 'src/year/year.utils';
 
 @Injectable()
 export class FlashcardService {
@@ -44,7 +45,7 @@ export class FlashcardService {
 
     const user = await this.dataSource.getRepository(User).findOne({
       where: { id: userId },
-      relations: { redeemCode: { year: true } },
+      relations: { redeemCode: { year: true }, demoYear: true },
     });
 
     if (!user) {
@@ -58,6 +59,7 @@ export class FlashcardService {
     let yearId: number | null =
       (user as any)?.redeemCode?.year?.id ??
       (user as any)?.redeemCode?.yearId ??
+      (user?.isDemo ? user?.demoYear?.id : null) ??
       null;
 
     if (!yearId) {
@@ -208,18 +210,21 @@ export class FlashcardService {
   /* Picking helpers                                                     */
   /* ------------------------------------------------------------------ */
 
-  /** QCM from the current semester, fallback to any QCM of the year. */
+  /** QCM from the current semester, fallback to any QCM of the year (or its merged years). */
   private async pickQcmForYear(
     yearId: number,
     semesterNumber: number | null,
   ): Promise<Qcm | null> {
+    const accessibleIds = await getAccessibleYearIds(this.dataSource, yearId);
+    const yearIds = accessibleIds.length > 0 ? accessibleIds : [yearId];
+
     if (semesterNumber != null) {
       const inSemester = await this.dataSource
         .getRepository(Qcm)
         .createQueryBuilder('qcm')
         .innerJoin('qcm.course', 'course')
         .innerJoin('course.semester', 'semester')
-        .where('semester.yearId = :yearId', { yearId })
+        .where('semester.yearId IN (:...yearIds)', { yearIds })
         .andWhere('semester.number = :semesterNumber', { semesterNumber })
         .orderBy('RANDOM()')
         .limit(1)
@@ -238,8 +243,8 @@ export class FlashcardService {
       .leftJoin('qcm.tp', 'tp')
       .leftJoin('tp.subject', 'tpSubject')
       .where(
-        'courseSubject.yearId = :yearId OR tdSubject.yearId = :yearId OR tpSubject.yearId = :yearId',
-        { yearId },
+        'courseSubject.yearId IN (:...yearIds) OR tdSubject.yearId IN (:...yearIds) OR tpSubject.yearId IN (:...yearIds)',
+        { yearIds },
       )
       .orderBy('RANDOM()')
       .limit(1)

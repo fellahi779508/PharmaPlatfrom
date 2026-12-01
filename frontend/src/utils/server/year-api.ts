@@ -1,7 +1,7 @@
 "use server";
 
 import { api } from "../api";
-import { CreateYearRequest } from "../types/year.types";
+import { CreateYearRequest, UpdateYearRequest } from "../types/year.types";
 import { GetToken } from "./auth-api";
 import { getLanguage } from "./lang-api";
 
@@ -65,7 +65,7 @@ export async function getYear(id: number) {
     };
   }
 }
-export async function updateYear(id: number, data: CreateYearRequest) {
+export async function updateYear(id: number, data: UpdateYearRequest) {
   try {
     const response = await api.patch(`/year/${id}`, data, {
       headers: {

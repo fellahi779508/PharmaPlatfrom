@@ -175,7 +175,13 @@
       "isCorrect": "Mark as correct",
       "explanation": "Explanation (optional)",
       "isDemo": "Demo Version (isDemo)",
-      "isResidanat": "Residanat (isResidanat)"
+      "isResidanat": "Residanat (isResidanat)",
+      "mergeYears": "Merge with other years"
+    },
+    "years": {
+      "mergedWith": "Merged with: {names}",
+      "clearMerge": "Unmerge all",
+      "alreadyMergedCount": "Merged with {count} other(s)"
     },
     "qcm": {
       "answersLabel": "Answer options",
@@ -184,7 +190,8 @@
       "explanationPlaceholder": "Why is this answer correct/incorrect? (optional)"
     },
     "hints": {
-      "needSemesterFirst": "Create a semester in this year first."
+      "needSemesterFirst": "Create a semester in this year first.",
+      "mergeYears": "Subscribers to any merged year will share access to courses, subjects, semesters, exams, and challenges across all selected years."
     },
     "empty": {
       "title": "Nothing here yet",

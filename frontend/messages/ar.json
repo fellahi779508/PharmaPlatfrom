@@ -175,7 +175,13 @@
       "isCorrect": "تعيين كإجابة صحيحة",
       "explanation": "الشرح (اختياري)",
       "isDemo": "نسخة تجريبية (isDemo)",
-      "isResidanat": "دورة الممارسة (isResidanat)"
+      "isResidanat": "دورة الممارسة (isResidanat)",
+      "mergeYears": "دمج مع سنوات أخرى"
+    },
+    "years": {
+      "mergedWith": "مدمجة مع: {names}",
+      "clearMerge": "إلغاء الدمج",
+      "alreadyMergedCount": "مدمجة مع {count} أخرى"
     },
     "qcm": {
       "answersLabel": "خيارات الإجابة",
@@ -184,7 +190,8 @@
       "explanationPlaceholder": "لماذا هذه الإجابة صحيحة/خاطئة؟ (اختياري)"
     },
     "hints": {
-      "needSemesterFirst": "أنشئ سدًا في هذه السنة أولاً."
+      "needSemesterFirst": "أنشئ سدًا في هذه السنة أولاً.",
+      "mergeYears": "سيتمكن المشتركون في أي من السنوات المدمجة من الوصول إلى الدروس والمواد والسدود والامتحانات والتحديات لجميع السنوات المحددة."
     },
     "empty": {
       "title": "لا يوجد شيء بعد",

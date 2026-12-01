@@ -175,7 +175,13 @@
       "isCorrect": "Marquer comme correcte",
       "explanation": "Explication (facultatif)",
       "isDemo": "Version Démo (isDemo)",
-      "isResidanat": "Résidanat (isResidanat)"
+      "isResidanat": "Résidanat (isResidanat)",
+      "mergeYears": "Fusionner avec d'autres années"
+    },
+    "years": {
+      "mergedWith": "Fusionnée avec : {names}",
+      "clearMerge": "Tout dissocier",
+      "alreadyMergedCount": "Fusionnée avec {count} autre(s)"
     },
     "qcm": {
       "answersLabel": "Options de réponse",
@@ -184,7 +190,8 @@
       "explanationPlaceholder": "Pourquoi cette réponse est correcte/incorrecte ? (facultatif)"
     },
     "hints": {
-      "needSemesterFirst": "Créez d'abord un trimestre dans cette année."
+      "needSemesterFirst": "Créez d'abord un trimestre dans cette année.",
+      "mergeYears": "Les abonnés à l'une des années fusionnées auront accès aux cours, modules, trimestres, examens et défis de toutes les années sélectionnées."
     },
     "empty": {
       "title": "Rien pour le moment",
